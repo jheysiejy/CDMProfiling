@@ -1,0 +1,361 @@
+﻿@page
+@model CDMProfiling.Pages.Admin.GenerateCertificateModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Generate Certificate";
+    ViewData["ActivePage"] = "GenerateCertificate";
+}
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="text-white fw-bold">
+            <i class="bi bi-award-fill me-2"></i>Generate Certificate
+        </h2>
+        <p class="text-white-50">Generate length of service certificates for active employees</p>
+    </div>
+</div>
+
+<!-- Search and Filter Section -->
+<div class="card border-0 shadow mb-4">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-5">
+                <input type="text" id="searchInput" class="form-control" placeholder="Search by Employee ID or Full Name...">
+            </div>
+            <div class="col-md-4">
+                <select id="departmentFilter" class="form-select">
+                    <option value="">All Departments</option>
+                    <option value="Computing Studies">Computing Studies</option>
+                    <option value="Business">Business</option>
+                    <option value="Education">Education</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button id="clearFilters" class="btn btn-outline-secondary w-100">Clear Filters</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Employees Table -->
+<div class="card border-0 shadow">
+    <div class="card-header" style="background-color: #3a5a40;">
+        <h5 class="text-white mb-0">
+            <i class="bi bi-people-fill me-2"></i>Active Employees
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Full Name</th>
+                        <th>Position</th>
+                        <th>Department</th>
+                        <th>Start Date</th>
+                        <th>Length of Service</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="employeeTableBody">
+                    @if (Model.ActiveEmployees.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                No active employees found.
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var employee in Model.ActiveEmployees)
+                    {
+                        var serviceYears = (DateTime.Now - employee.StartDate).Days / 365.25;
+                        var years = (int)serviceYears;
+                        var months = (int)((serviceYears - years) * 12);
+
+                        <tr class="employee-row"
+                            data-id="@employee.EmployeeId.ToLower()"
+                            data-name="@employee.FullName.ToLower()"
+                            data-department="@employee.Department">
+                            <td><strong>@employee.EmployeeId</strong></td>
+                            <td>@employee.FullName</td>
+                            <td>@employee.Position</td>
+                            <td>
+                                <span class="badge bg-secondary">@employee.Department</span>
+                            </td>
+                            <td>@employee.StartDate.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                <strong>@years years, @months months</strong>
+                            </td>
+                            <td class="text-center">
+                                <button class="btn btn-primary btn-sm" onclick="showDateSelector(@employee.Id)">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i>Generate
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="noResults" class="alert alert-info mt-3" style="display: none;">
+    <i class="bi bi-info-circle me-2"></i>No employees found matching your criteria.
+</div>
+
+<!-- Date Selector Modal -->
+<div class="modal fade" id="dateSelectorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: #3a5a40;">
+                <h5 class="modal-title text-white">
+                    <i class="bi bi-calendar me-2"></i>Select Certificate Date
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">Select the end date for calculating length of service for <strong id="selectedEmployeeName"></strong></p>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Start Date (Employment Date)</label>
+                    <input type="date" class="form-control" id="startDate" disabled>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">End Date (Certificate Date) <span class="text-danger">*</span></label>
+                    <input type="date" class="form-control" id="endDate" required>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>Note:</strong> The certificate will calculate the length of service from the start date to the selected end date.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="generateCertificate()">
+                    <i class="bi bi-file-earmark-pdf me-2"></i>Generate Certificate
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Certificate Preview Modal -->
+<div class="modal fade" id="certificateModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: #3a5a40;">
+                <h5 class="modal-title text-white">
+                    <i class="bi bi-award me-2"></i>Certificate of Length of Service
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="certificateContent" style="padding: 60px; border: 8px double #3a5a40; background-color: #fff; min-height: 600px;">
+                    <!-- Certificate content loaded dynamically -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-info" onclick="downloadCertificatePDF()">
+                    <i class="bi bi-download me-2"></i>Download as PDF
+                </button>
+                <button type="button" class="btn btn-primary" onclick="printCertificate()">
+                    <i class="bi bi-printer me-2"></i>Print Certificate
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        const employees = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ActiveEmployees));
+        let selectedEmployee = null;
+
+        // Search and Filter Functionality
+        const searchInput = document.getElementById('searchInput');
+        const departmentFilter = document.getElementById('departmentFilter');
+        const clearFiltersBtn = document.getElementById('clearFilters');
+        const employeeRows = document.querySelectorAll('.employee-row');
+        const noResults = document.getElementById('noResults');
+
+        function filterEmployees() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const selectedDept = departmentFilter.value;
+            let visibleCount = 0;
+
+            employeeRows.forEach(row => {
+                const id = row.dataset.id;
+                const name = row.dataset.name;
+                const dept = row.dataset.department;
+
+                const matchesSearch = id.includes(searchTerm) || name.includes(searchTerm);
+                const matchesDept = !selectedDept || dept === selectedDept;
+
+                if (matchesSearch && matchesDept) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+
+        searchInput.addEventListener('input', filterEmployees);
+        departmentFilter.addEventListener('change', filterEmployees);
+
+        clearFiltersBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            departmentFilter.value = '';
+            filterEmployees();
+        });
+
+        function showDateSelector(id) {
+            selectedEmployee = employees.find(e => e.id === id);
+            if (selectedEmployee) {
+                document.getElementById('selectedEmployeeName').textContent = selectedEmployee.fullName;
+
+                const startDate = new Date(selectedEmployee.startDate);
+                document.getElementById('startDate').value = startDate.toISOString().split('T')[0];
+
+                const today = new Date();
+                document.getElementById('endDate').value = today.toISOString().split('T')[0];
+                document.getElementById('endDate').min = startDate.toISOString().split('T')[0];
+                document.getElementById('endDate').max = today.toISOString().split('T')[0];
+
+                new bootstrap.Modal(document.getElementById('dateSelectorModal')).show();
+            }
+        }
+
+        function generateCertificate() {
+            if (!selectedEmployee) return;
+
+            const endDateInput = document.getElementById('endDate').value;
+            if (!endDateInput) {
+                alert('Please select an end date.');
+                return;
+            }
+
+            const startDate = new Date(selectedEmployee.startDate);
+            const endDate = new Date(endDateInput);
+
+            const diffTime = Math.abs(endDate - startDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            const serviceYears = diffDays / 365.25;
+            const years = Math.floor(serviceYears);
+            const months = Math.floor((serviceYears - years) * 12);
+            const days = Math.floor(((serviceYears - years) * 12 - months) * 30.44);
+
+            document.getElementById('certificateContent').innerHTML = `
+                <div class="text-center" style="font-family: 'Times New Roman', serif;">
+                    <div style="margin-bottom: 40px;">
+                        <h1 style="color: #3a5a40; font-size: 42px; font-weight: bold; margin-bottom: 10px; letter-spacing: 2px;">
+                            COLEGIO DE MONTALBAN
+                        </h1>
+                        <p style="color: #588157; font-size: 16px; margin: 0;">Human Resources Department</p>
+                    </div>
+
+                    <h2 style="color: #588157; font-size: 32px; margin: 40px 0; text-decoration: underline; text-underline-offset: 8px;">
+                        CERTIFICATE OF LENGTH OF SERVICE
+                    </h2>
+
+                    <div style="margin: 50px 0; text-align: center; line-height: 2.2; font-size: 16px;">
+                        <p style="margin: 30px 0;">
+                            <strong style="font-size: 18px;">TO WHOM IT MAY CONCERN:</strong>
+                        </p>
+
+                        <p style="margin: 30px 0; text-align: justify; text-indent: 50px;">
+                            This is to certify that <strong style="font-size: 20px; color: #3a5a40; text-decoration: underline; text-underline-offset: 4px;">${selectedEmployee.fullName.toUpperCase()}</strong>,
+                            with Employee ID <strong>${selectedEmployee.employeeId}</strong>, has rendered faithful and dedicated service
+                            to Colegio de Montalban as <strong>${selectedEmployee.position}</strong> in the
+                            <strong>${selectedEmployee.department}</strong> Department.
+                        </p>
+
+                        <div style="margin: 40px auto; padding: 30px; background-color: #f5f5f5; border: 3px solid #3a5a40; max-width: 600px; border-radius: 10px;">
+                            <p style="margin: 10px 0; font-size: 18px;">
+                                <strong>Period of Service:</strong>
+                            </p>
+                            <p style="margin: 10px 0; font-size: 20px; color: #3a5a40;">
+                                <strong>${startDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</strong>
+                            </p>
+                            <p style="margin: 10px 0; font-size: 16px;">to</p>
+                            <p style="margin: 10px 0; font-size: 20px; color: #3a5a40;">
+                                <strong>${endDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</strong>
+                            </p>
+                            <hr style="border: 1px solid #3a5a40; margin: 20px 0;">
+                            <p style="margin: 15px 0; font-size: 24px; color: #588157;">
+                                <strong>${years} ${years === 1 ? 'Year' : 'Years'}, ${months} ${months === 1 ? 'Month' : 'Months'}, ${days} ${days === 1 ? 'Day' : 'Days'}</strong>
+                            </p>
+                        </div>
+
+                        <p style="margin: 40px 0; text-align: justify; text-indent: 50px;">
+                            This certificate is issued upon request for whatever legal purpose it may serve.
+                        </p>
+                    </div>
+
+                    <div style="margin-top: 80px; text-align: center;">
+                        <p style="margin-bottom: 5px; font-size: 16px;">
+                            <strong>Issued this ${endDate.toLocaleDateString('en-US', { day: 'numeric' })} day of ${endDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</strong>
+                        </p>
+                    </div>
+
+                    <div style="margin-top: 100px; display: flex; justify-content: space-around; padding: 0 50px;">
+                        <div style="text-align: center; flex: 1;">
+                            <div style="border-top: 2px solid #3a5a40; width: 250px; margin: 0 auto; padding-top: 8px;">
+                                <strong style="font-size: 16px;">HR Administrator</strong><br>
+                                <span style="font-size: 14px; color: #666;">Human Resources Department</span>
+                            </div>
+                        </div>
+                        <div style="text-align: center; flex: 1;">
+                            <div style="border-top: 2px solid #3a5a40; width: 250px; margin: 0 auto; padding-top: 8px;">
+                                <strong style="font-size: 16px;">College President</strong><br>
+                                <span style="font-size: 14px; color: #666;">Colegio de Montalban</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 60px; padding-top: 20px; border-top: 2px solid #3a5a40;">
+                        <p style="font-size: 12px; color: #666; margin: 0;">
+                            Colegio de Montalban | Human Resources Department<br>
+                            This is a computer-generated certificate and requires no signature.
+                        </p>
+                    </div>
+                </div>
+            `;
+
+            bootstrap.Modal.getInstance(document.getElementById('dateSelectorModal')).hide();
+            new bootstrap.Modal(document.getElementById('certificateModal')).show();
+        }
+
+        function printCertificate() {
+            const content = document.getElementById('certificateContent').innerHTML;
+            const printWindow = window.open('', '', 'height=800,width=1000');
+            printWindow.document.write('<html><head><title>Certificate of Length of Service</title>');
+            printWindow.document.write('<style>body { font-family: "Times New Roman", serif; margin: 0; padding: 20px; } @@media print { body { margin: 0; } }</style>');
+            printWindow.document.write('</head><body>');
+            printWindow.document.write(content);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        function downloadCertificatePDF() {
+            const element = document.getElementById('certificateContent');
+            const opt = {
+                margin: 0.5,
+                filename: `Certificate_${selectedEmployee.employeeId}_${selectedEmployee.fullName.replace(/\s+/g, '_')}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+}

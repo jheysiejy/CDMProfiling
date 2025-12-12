@@ -1,0 +1,334 @@
+﻿@page
+@model CDMProfiling.Pages.PersonalDataSheetModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Personal Data Sheet - Colegio de Montalban</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body style="background: linear-gradient(135deg, #3a5a40 0%, #588157 50%, #a3b18a 100%); min-height: 100vh; padding: 40px 0;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card shadow-lg border-0">
+                    <div class="card-header text-center py-4" style="background-color: #3a5a40;">
+                        <h3 class="text-white fw-bold mb-2">
+                            <i class="bi bi-mortarboard-fill me-2"></i>COLEGIO DE MONTALBAN
+                        </h3>
+                        <h5 class="text-white-50 mb-0">Personal Data Sheet</h5>
+                    </div>
+
+                    <div class="card-body p-5">
+                        @if (Model.SubmissionSuccess)
+                        {
+                            <div class="alert alert-success text-center">
+                                <i class="bi bi-check-circle fs-1 d-block mb-3"></i>
+                                <h4>Thank You!</h4>
+                                <p class="mb-0">Your Personal Data Sheet has been submitted successfully. We will review your information and contact you soon.</p>
+                            </div>
+                        }
+                        else if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                        {
+                            <div class="alert alert-danger">
+                                <i class="bi bi-exclamation-triangle me-2"></i>@Model.ErrorMessage
+                            </div>
+                        }
+
+                        @if (!Model.SubmissionSuccess)
+                        {
+                            <form method="post" enctype="multipart/form-data">
+                                <input type="hidden" name="applicationId" value="@Model.ApplicationId" />
+
+                                <!-- Personal Information -->
+                                <div class="section-header mb-4">
+                                    <h5 class="text-primary fw-bold border-bottom pb-2">
+                                        <i class="bi bi-person-fill me-2"></i>I. PERSONAL INFORMATION
+                                    </h5>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label fw-semibold">Surname <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="surname" required>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label fw-semibold">First Name <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="firstName" required>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label fw-semibold">Middle Name</label>
+                                        <input type="text" class="form-control" name="middleName">
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label fw-semibold">Date of Birth <span class="text-danger">*</span></label>
+                                        <input type="date" class="form-control" name="dateOfBirth" required>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label fw-semibold">Place of Birth <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="placeOfBirth" required>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label fw-semibold">Sex <span class="text-danger">*</span></label>
+                                        <select class="form-select" name="sex" required>
+                                            <option value="">Select</option>
+                                            <option value="Male">Male</option>
+                                            <option value="Female">Female</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label fw-semibold">Civil Status <span class="text-danger">*</span></label>
+                                        <select class="form-select" name="civilStatus" required>
+                                            <option value="">Select</option>
+                                            <option value="Single">Single</option>
+                                            <option value="Married">Married</option>
+                                            <option value="Widowed">Widowed</option>
+                                            <option value="Separated">Separated</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label fw-semibold">Height (m)</label>
+                                        <input type="number" step="0.01" class="form-control" name="height" placeholder="e.g., 1.65">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label fw-semibold">Weight (kg)</label>
+                                        <input type="number" class="form-control" name="weight" placeholder="e.g., 65">
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label fw-semibold">Blood Type</label>
+                                        <select class="form-select" name="bloodType">
+                                            <option value="">Select</option>
+                                            <option value="A+">A+</option>
+                                            <option value="A-">A-</option>
+                                            <option value="B+">B+</option>
+                                            <option value="B-">B-</option>
+                                            <option value="O+">O+</option>
+                                            <option value="O-">O-</option>
+                                            <option value="AB+">AB+</option>
+                                            <option value="AB-">AB-</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-8 mb-3">
+                                        <label class="form-label fw-semibold">Citizenship <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" name="citizenship" required>
+                                    </div>
+                                </div>
+
+                                <!-- Contact Information -->
+                                <div class="section-header mb-4 mt-5">
+                                    <h5 class="text-primary fw-bold border-bottom pb-2">
+                                        <i class="bi bi-telephone-fill me-2"></i>II. CONTACT INFORMATION
+                                    </h5>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Residential Address <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" name="residentialAddress" rows="2" required></textarea>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-semibold">Mobile Number <span class="text-danger">*</span></label>
+                                        <input type="tel" class="form-control" name="mobileNumber" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-semibold">Email Address <span class="text-danger">*</span></label>
+                                        <input type="email" class="form-control" name="emailAddress" required>
+                                    </div>
+                                </div>
+
+                                <!-- Educational Background -->
+                                <div class="section-header mb-4 mt-5">
+                                    <h5 class="text-primary fw-bold border-bottom pb-2">
+                                        <i class="bi bi-book-fill me-2"></i>III. EDUCATIONAL BACKGROUND
+                                    </h5>
+                                </div>
+
+                                <div class="mb-4">
+                                    <h6 class="fw-semibold">Elementary</h6>
+                                    <div class="row">
+                                        <div class="col-md-8 mb-2">
+                                            <input type="text" class="form-control" name="elementarySchool" placeholder="Name of School">
+                                        </div>
+                                        <div class="col-md-4 mb-2">
+                                            <input type="text" class="form-control" name="elementaryYear" placeholder="Year Graduated">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <h6 class="fw-semibold">Secondary</h6>
+                                    <div class="row">
+                                        <div class="col-md-8 mb-2">
+                                            <input type="text" class="form-control" name="secondarySchool" placeholder="Name of School">
+                                        </div>
+                                        <div class="col-md-4 mb-2">
+                                            <input type="text" class="form-control" name="secondaryYear" placeholder="Year Graduated">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <h6 class="fw-semibold">College/Vocational <span class="text-danger">*</span></h6>
+                                    <div class="row">
+                                        <div class="col-md-8 mb-2">
+                                            <input type="text" class="form-control" name="collegeSchool" placeholder="Name of School" required>
+                                        </div>
+                                        <div class="col-md-4 mb-2">
+                                            <input type="text" class="form-control" name="collegeYear" placeholder="Year Graduated" required>
+                                        </div>
+                                        <div class="col-12 mb-2">
+                                            <input type="text" class="form-control" name="collegeDegree" placeholder="Degree/Course" required>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <h6 class="fw-semibold">Graduate Studies (if applicable)</h6>
+                                    <div class="row">
+                                        <div class="col-md-8 mb-2">
+                                            <input type="text" class="form-control" name="graduateSchool" placeholder="Name of School">
+                                        </div>
+                                        <div class="col-md-4 mb-2">
+                                            <input type="text" class="form-control" name="graduateYear" placeholder="Year Graduated">
+                                        </div>
+                                        <div class="col-12 mb-2">
+                                            <input type="text" class="form-control" name="graduateDegree" placeholder="Degree/Course">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Work Experience -->
+                                <div class="section-header mb-4 mt-5">
+                                    <h5 class="text-primary fw-bold border-bottom pb-2">
+                                        <i class="bi bi-briefcase-fill me-2"></i>IV. WORK EXPERIENCE
+                                    </h5>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Previous Work Experience</label>
+                                    <textarea class="form-control" name="workExperience" rows="4"
+                                          placeholder="List your previous work experiences (Company, Position, Duration)"></textarea>
+                                    <small class="text-muted">Include company name, position held, and duration</small>
+                                </div>
+
+                                <!-- Skills and Certifications -->
+                                <div class="section-header mb-4 mt-5">
+                                    <h5 class="text-primary fw-bold border-bottom pb-2">
+                                        <i class="bi bi-award-fill me-2"></i>V. SKILLS & CERTIFICATIONS
+                                    </h5>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Special Skills</label>
+                                    <textarea class="form-control" name="specialSkills" rows="3"
+                                          placeholder="List your special skills and competencies"></textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Certifications/Licenses</label>
+                                    <textarea class="form-control" name="certifications" rows="3"
+                                          placeholder="List relevant certifications and professional licenses"></textarea>
+                                </div>
+
+                                <!-- Character References -->
+                                <div class="section-header mb-4 mt-5">
+                                    <h5 class="text-primary fw-bold border-bottom pb-2">
+                                        <i class="bi bi-people-fill me-2"></i>VI. CHARACTER REFERENCES
+                                    </h5>
+                                </div>
+
+                                <div class="mb-4">
+                                    <h6 class="fw-semibold">Reference 1</h6>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-2">
+                                            <input type="text" class="form-control" name="reference1Name" placeholder="Name">
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <input type="text" class="form-control" name="reference1Contact" placeholder="Contact Number">
+                                        </div>
+                                        <div class="col-12 mb-2">
+                                            <input type="text" class="form-control" name="reference1Position" placeholder="Position/Occupation">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <h6 class="fw-semibold">Reference 2</h6>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-2">
+                                            <input type="text" class="form-control" name="reference2Name" placeholder="Name">
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <input type="text" class="form-control" name="reference2Contact" placeholder="Contact Number">
+                                        </div>
+                                        <div class="col-12 mb-2">
+                                            <input type="text" class="form-control" name="reference2Position" placeholder="Position/Occupation">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Photo Upload -->
+                                <div class="section-header mb-4 mt-5">
+                                    <h5 class="text-primary fw-bold border-bottom pb-2">
+                                        <i class="bi bi-camera-fill me-2"></i>VII. PHOTO
+                                    </h5>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label fw-semibold">Upload Recent Photo (2x2) <span class="text-danger">*</span></label>
+                                    <input type="file" class="form-control" name="photo" accept="image/*" required>
+                                    <small class="text-muted">Accepted formats: JPG, PNG (Max 5MB)</small>
+                                </div>
+
+                                <!-- Declaration -->
+                                <div class="alert alert-warning mt-5">
+                                    <h6 class="fw-bold">Declaration:</h6>
+                                    <p class="mb-2">I hereby certify that the information provided in this Personal Data Sheet is true and correct to the best of my knowledge and belief.</p>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="declaration" name="declaration" required>
+                                        <label class="form-check-label" for="declaration">
+                                            <strong>I agree and certify that all information provided is accurate</strong>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="d-grid gap-2 mt-4">
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="bi bi-send-fill me-2"></i>Submit Personal Data Sheet
+                                    </button>
+                                </div>
+                            </form>
+                        }
+                    </div>
+                </div>
+
+                <div class="text-center mt-3">
+                    <p class="text-white">
+                        <small>© 2025 Colegio de Montalban - Human Resources Department</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,399 @@
+﻿@page
+@model CDMProfiling.Pages.Admin.TrainingRecordsModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Training Records";
+    ViewData["ActivePage"] = "TrainingRecords";
+}
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h2 class="text-white fw-bold">
+            <i class="bi bi-journal-bookmark-fill me-2"></i>Training Records
+        </h2>
+    </div>
+    <div class="col-md-6 text-end">
+        <button class="btn btn-light btn-lg" data-bs-toggle="modal" data-bs-target="#addTrainingModal">
+            <i class="bi bi-plus-circle me-2"></i>Add Training Record
+        </button>
+    </div>
+</div>
+
+<!-- Training Records Table -->
+<div class="card border-0 shadow">
+    <div class="card-header" style="background-color: #3a5a40;">
+        <h5 class="text-white mb-0">
+            <i class="bi bi-list-ul me-2"></i>All Training Records
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Position</th>
+                        <th>Department</th>
+                        <th>Trainor</th>
+                        <th>Training Period</th>
+                        <th>Trainees</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="trainingTableBody">
+                    @if (Model.TrainingRecords.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                No training records found. Click "Add Training Record" to get started.
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var training in Model.TrainingRecords)
+                    {   
+                        var trainees = training.Trainees.Split(',');
+                        <tr>
+                            <td><strong>@training.Position</strong></td>
+                            <td><span class="badge bg-secondary">@training.Department</span></td>
+                            <td>@training.TrainorName<br><small class="text-muted">@training.TrainorPosition</small></td>
+                            <td>@training.StartDate.ToString("MMM dd") - @training.EndDate.ToString("MMM dd, yyyy")<br><small class="text-muted">@training.HoursPerDay hrs/day</small></td>
+                            <td><span class="badge bg-info">@trainees.Length trainees</span></td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm">
+                                    <button type="button" class="btn btn-info" data-action="view" data-id="@training.Id" title="View Details"><i class="bi bi-eye-fill"></i></button>
+                                    <button type="button" class="btn btn-warning" data-action="edit" data-id="@training.Id" title="Edit"><i class="bi bi-pencil-fill"></i></button>
+                                    <button type="button" class="btn btn-danger" data-action="delete" data-id="@training.Id" data-position="@System.Net.WebUtility.HtmlEncode(training.Position)" title="Delete"><i class="bi bi-trash-fill"></i></button>
+                                    <button type="button" class="btn btn-success" data-action="generate" data-id="@training.Id" title="Generate Certificates"><i class="bi bi-award-fill"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add Training Modal (unchanged) -->
+<div class="modal fade" id="addTrainingModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: #3a5a40;">
+                <h5 class="modal-title text-white"><i class="bi bi-plus-circle me-2"></i>Add Training Record</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" asp-page-handler="Add">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Position <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="position" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Department <span class="text-danger">*</span></label>
+                            <select class="form-select" name="department" required>
+                                <option value="">Select Department</option>
+                                <option value="Computing Studies">Computing Studies</option>
+                                <option value="Business">Business</option>
+                                <option value="Education">Education</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Trainor Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="trainorName" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Trainor's Position <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="trainorPosition" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-semibold">Hours Per Day <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" name="hoursPerDay" min="1" max="24" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-semibold">Start Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" name="startDate" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-semibold">End Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" name="endDate" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">List of Trainees <span class="text-danger">*</span></label>
+                        <textarea class="form-control" name="trainees" rows="4" placeholder="Enter employee IDs separated by commas" required></textarea>
+                        <small class="text-muted">Separate employee IDs with commas</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Notes</label>
+                        <textarea class="form-control" name="notes" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save me-2"></i>Save Training Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- View Training Modal -->
+<div class="modal fade" id="viewTrainingModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: #3a5a40;">
+                <h5 class="modal-title text-white"><i class="bi bi-eye me-2"></i>Training Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="viewTrainingContent"><!-- filled by JS --></div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button></div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Training Modal -->
+<div class="modal fade" id="editTrainingModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: #3a5a40;">
+                <h5 class="modal-title text-white"><i class="bi bi-pencil me-2"></i>Edit Training Record</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" asp-page-handler="Edit">
+                <input type="hidden" id="editTrainingId" name="trainingId" />
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Position <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="editPosition" name="position" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Department <span class="text-danger">*</span></label>
+                            <select class="form-select" id="editDepartment" name="department" required>
+                                <option value="Computing Studies">Computing Studies</option>
+                                <option value="Business">Business</option>
+                                <option value="Education">Education</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Trainor Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="editTrainorName" name="trainorName" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Trainor's Position <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="editTrainorPosition" name="trainorPosition" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-semibold">Hours Per Day <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="editHoursPerDay" name="hoursPerDay" min="1" max="24" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-semibold">Start Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="editStartDate" name="startDate" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-semibold">End Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="editEndDate" name="endDate" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">List of Trainees <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="editTrainees" name="trainees" rows="4" required></textarea>
+                        <small class="text-muted">Separate employee IDs with commas</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Notes</label>
+                        <textarea class="form-control" id="editNotes" name="notes" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save me-2"></i>Update Training Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Confirm Delete</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">Are you sure you want to permanently delete the training record for "<strong id="deleteTrainingName"></strong>"?</p>
+                <p class="text-danger mt-2 mb-0"><small>This action cannot be undone.</small></p>
+            </div>
+            <div class="modal-footer">
+                <form method="post" asp-page-handler="Delete" style="display:inline;">
+                    <input type="hidden" id="deleteTrainingId" name="trainingId" value="" />
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-2"></i>Delete Permanently</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Certificate preview modal kept (unchanged) -->
+<div class="modal fade" id="trainingCertificateModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color:#3a5a40;">
+                <h5 class="modal-title text-white"><i class="bi bi-award me-2"></i>Training Certificates</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body"><div id="trainingCertificateContent"></div></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-info" onclick="downloadTrainingCertificates()"><i class="bi bi-download me-2"></i>Download as PDF</button>
+                <button type="button" class="btn btn-primary" onclick="printTrainingCertificates()"><i class="bi bi-printer me-2"></i>Print All Certificates</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        // match Employees page pattern
+        const trainings = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.TrainingRecords, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }));
+        const employees = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AllEmployees, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }));
+
+        let currentTrainingId = null;
+
+        function viewTraining(id) {
+            const training = trainings.find(t => t.id == id);
+            if (!training) { alert('Training not found'); return; }
+
+            const trainees = (training.trainees || '').split(',').map(s => s.trim()).filter(Boolean);
+            const totalDays = Math.ceil((new Date(training.endDate) - new Date(training.startDate)) / (1000*60*60*24)) + 1;
+            const totalHours = totalDays * (training.hoursPerDay || 0);
+
+            document.getElementById('viewTrainingContent').innerHTML = `
+                <div class="row">
+                    <div class="col-12 mb-3"><h6 class="text-primary fw-bold">Training Program Details</h6><hr></div>
+                    <div class="col-md-6 mb-3"><small class="text-muted">POSITION</small><p class="mb-0 fw-semibold">${training.position}</p></div>
+                    <div class="col-md-6 mb-3"><small class="text-muted">DEPARTMENT</small><p class="mb-0"><span class="badge bg-secondary">${training.department}</span></p></div>
+                    <div class="col-12 mt-3 mb-3"><h6 class="text-primary fw-bold">Trainor Information</h6><hr></div>
+                    <div class="col-md-6 mb-3"><small class="text-muted">TRAINOR NAME</small><p class="mb-0 fw-semibold">${training.trainorName}</p></div>
+                    <div class="col-md-6 mb-3"><small class="text-muted">TRAINOR'S POSITION</small><p class="mb-0">${training.trainorPosition}</p></div>
+                    <div class="col-12 mt-3 mb-3"><h6 class="text-primary fw-bold">Training Schedule</h6><hr></div>
+                    <div class="col-md-4 mb-3"><small class="text-muted">START DATE</small><p class="mb-0">${new Date(training.startDate).toLocaleDateString()}</p></div>
+                    <div class="col-md-4 mb-3"><small class="text-muted">END DATE</small><p class="mb-0">${new Date(training.endDate).toLocaleDateString()}</p></div>
+                    <div class="col-md-4 mb-3"><small class="text-muted">HOURS PER DAY</small><p class="mb-0"><strong>${training.hoursPerDay}</strong> hours</p></div>
+                    <div class="col-12 mb-3"><div class="alert alert-info"><i class="bi bi-info-circle me-2"></i><strong>Total Training Duration:</strong> ${totalDays} days | <strong>${totalHours} total hours</strong></div></div>
+                    <div class="col-12 mt-3 mb-3"><h6 class="text-primary fw-bold">Trainees</h6><hr></div>
+                    <div class="col-12 mb-3"><small class="text-muted">NUMBER OF TRAINEES</small><p class="mb-2"><span class="badge bg-info">${trainees.length} trainees</span></p><small class="text-muted">EMPLOYEE IDs</small><pre style="background:#f8f9fa;padding:10px;border-radius:5px;">${training.trainees}</pre></div>
+                    ${training.notes ? `<div class="col-12 mt-3 mb-3"><h6 class="text-primary fw-bold">Additional Notes</h6><hr></div><div class="col-12 mb-3"><p class="mb-0" style="white-space:pre-line;background:#f8f9fa;padding:15px;border-radius:5px;">${training.notes}</p></div>` : ''}
+                    <div class="col-12 mt-3"><div class="alert alert-success"><i class="bi bi-calendar-check me-2"></i><strong>Training Record Created:</strong> ${training.createdDate ? new Date(training.createdDate).toLocaleDateString() : ''}</div></div>
+                </div>
+            `;
+            new bootstrap.Modal(document.getElementById('viewTrainingModal')).show();
+        }
+
+        function editTraining(id) {
+            const training = trainings.find(t => t.id == id);
+            if (!training) { alert('Training not found'); return; }
+
+            document.getElementById('editTrainingId').value = training.id;
+            document.getElementById('editPosition').value = training.position;
+            document.getElementById('editDepartment').value = training.department;
+            document.getElementById('editTrainorName').value = training.trainorName;
+            document.getElementById('editTrainorPosition').value = training.trainorPosition;
+            document.getElementById('editHoursPerDay').value = training.hoursPerDay;
+            document.getElementById('editStartDate').value = new Date(training.startDate).toISOString().split('T')[0];
+            document.getElementById('editEndDate').value = new Date(training.endDate).toISOString().split('T')[0];
+            document.getElementById('editTrainees').value = training.trainees;
+            document.getElementById('editNotes').value = training.notes || '';
+            new bootstrap.Modal(document.getElementById('editTrainingModal')).show();
+        }
+
+        function deleteTraining(id, position) {
+            document.getElementById('deleteTrainingId').value = id;
+            document.getElementById('deleteTrainingName').textContent = position;
+            new bootstrap.Modal(document.getElementById('deleteConfirmModal')).show();
+        }
+
+        function generateTrainingCertificate(id) {
+            currentTrainingId = id;
+            const training = trainings.find(t => t.id == id);
+            if (!training) { alert('Training not found'); return; }
+
+            const traineeIds = (training.trainees || '').split(',').map(s => s.trim()).filter(Boolean);
+            const traineeEmployees = employees.filter(e => traineeIds.includes(e.employeeId));
+            if (traineeEmployees.length === 0) { alert('No matching employees for trainees'); return; }
+
+            const totalDays = Math.ceil((new Date(training.endDate) - new Date(training.startDate)) / (1000*60*60*24)) + 1;
+            const totalHours = totalDays * (training.hoursPerDay || 0);
+            let certificatesHTML = '';
+            traineeEmployees.forEach((emp, i) => {
+                certificatesHTML += `<div class="certificate-page" style="padding:50px;border:8px double #3a5a40;background:#fff;${i>0 ? 'page-break-before:always;':''}>
+                    <div class="text-center" style="font-family:'Times New Roman',serif;">
+                        <h1 style="color:#3a5a40;font-size:48px;font-weight:bold;">COLEGIO DE MONTALBAN</h1>
+                        <p style="color:#588157">Human Resources Department</p>
+                        <h2 style="color:#588157;margin-top:40px;text-decoration:underline;">CERTIFICATE OF TRAINING</h2>
+                        <h3 style="margin:30px 0;font-size:32px;">${emp.fullName.toUpperCase()}</h3>
+                        <p>has successfully completed the training program for</p>
+                        <h4 style="color:#588157">${training.position}</h4>
+                        <div style="margin:30px auto;padding:20px;background:#f8f9fa;border:3px solid #3a5a40;max-width:600px;">
+                            <p><strong>Training Period:</strong></p>
+                            <p><strong>${new Date(training.startDate).toLocaleDateString()}</strong> to <strong>${new Date(training.endDate).toLocaleDateString()}</strong></p>
+                            <hr>
+                            <p><strong>Total Training Hours: ${totalHours}</strong></p>
+                        </div>
+                    </div>
+                </div>`;
+            });
+            document.getElementById('trainingCertificateContent').innerHTML = certificatesHTML;
+            new bootstrap.Modal(document.getElementById('trainingCertificateModal')).show();
+        }
+
+        function printTrainingCertificates() {
+            const content = document.getElementById('trainingCertificateContent').innerHTML;
+            const w = window.open('', '', 'height=900,width=1000');
+            w.document.write('<html><head><title>Training Certificates</title>');
+            w.document.write('<style>body{font-family:"Times New Roman",serif;margin:0;padding:20px;} .certificate-page{page-break-after:always;}</style>');
+            w.document.write('</head><body>' + content + '</body></html>');
+            w.document.close();
+            w.focus();
+            w.print();
+        }
+
+        function downloadTrainingCertificates() {
+            const element = document.getElementById('trainingCertificateContent');
+            if (!element) { alert('No certificates'); return; }
+            const training = trainings.find(t => t.id == currentTrainingId);
+            const filename = `Training_Certificates_${(training?.position||'training').replace(/\s+/g,'_')}.pdf`;
+            html2pdf().set({ margin:0.5, filename, image:{type:'jpeg',quality:0.98}, html2canvas:{scale:2}, jsPDF:{unit:'in',format:'letter',orientation:'portrait'} }).from(element).save();
+        }
+
+        // delegate table button clicks to avoid inline onclick quoting issues
+        document.addEventListener('DOMContentLoaded', () => {
+            const table = document.getElementById('trainingTableBody');
+            table && table.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+                const action = btn.getAttribute('data-action');
+                const id = btn.getAttribute('data-id');
+                const position = btn.getAttribute('data-position') || '';
+                if (action === 'view') viewTraining(id);
+                if (action === 'edit') editTraining(id);
+                if (action === 'delete') deleteTraining(id, position);
+                if (action === 'generate') generateTrainingCertificate(id);
+            });
+        });
+    </script>
+}

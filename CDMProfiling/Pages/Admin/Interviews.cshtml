@@ -1,0 +1,573 @@
+﻿@page
+@model CDMProfiling.Pages.Admin.InterviewsModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Interviews";
+    ViewData["ActivePage"] = "Interviews";
+}
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="text-white fw-bold">
+            <i class="bi bi-calendar-check-fill me-2"></i>Interview Management
+        </h2>
+        <p class="text-white-50">Manage scheduled interviews and hiring decisions</p>
+    </div>
+</div>
+
+<!-- Interviews Table -->
+<div class="card border-0 shadow">
+    <div class="card-header" style="background-color: #3a5a40;">
+        <h5 class="text-white mb-0">
+            <i class="bi bi-list-ul me-2"></i>Scheduled Interviews
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Candidate Name</th>
+                        <th>Position</th>
+                        <th>Department</th>
+                        <th>Interview Date</th>
+                        <th>PDS Status</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Interviews.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                No scheduled interviews at the moment.
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var interview in Model.Interviews)
+                    {
+                        <tr>
+                            <td><strong>@interview.Application?.FullName</strong></td>
+                            <td>@interview.Application?.JobPosition?.Title</td>
+                            <td>
+                                <span class="badge bg-secondary">@interview.Application?.JobPosition?.Department</span>
+                            </td>
+                            <td>
+                                @if (interview.InterviewDate.HasValue)
+                                {
+                                    @interview.InterviewDate.Value.ToString("MMM dd, yyyy hh:mm tt")
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Not scheduled</span>
+                                }
+                            </td>
+                            <td>
+                                @if (interview.PDSSubmitted)
+                                {
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-check-circle me-1"></i>Submitted
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning">
+                                        <i class="bi bi-hourglass-split me-1"></i>Pending
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge bg-@(interview.Status == "Scheduled" ? "info" : interview.Status == "Completed" ? "warning" : interview.Status == "Hired" ? "success" : "danger")">
+                                    @interview.Status
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-info" onclick="viewInterview(@interview.Id)" title="View">
+                                        <i class="bi bi-eye-fill"></i>
+                                    </button>
+                                    <button class="btn btn-warning" onclick="editInterview(@interview.Id)" title="Edit">
+                                        <i class="bi bi-pencil-fill"></i>
+                                    </button>
+                                    @if (interview.Status != "Hired" && interview.Status != "Rejected")
+                                    {
+                                        <button class="btn btn-success" onclick="showHireConfirmation(@interview.Id, '@interview.Application?.FullName', '@interview.Application?.Email')" title="Hire">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                        </button>
+                                        <button class="btn btn-danger" onclick="showRejectConfirmation(@interview.Id, '@interview.Application?.FullName', '@interview.Application?.Email')" title="Reject">
+                                            <i class="bi bi-x-circle-fill"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- View Interview Modal -->
+<div class="modal fade" id="viewInterviewModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: #3a5a40;">
+                <h5 class="modal-title text-white">
+                    <i class="bi bi-eye me-2"></i>Interview Details
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="viewInterviewContent" style="max-height: 70vh; overflow-y: auto;">
+                <!-- Content loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Interview Modal -->
+<div class="modal fade" id="editInterviewModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: #3a5a40;">
+                <h5 class="modal-title text-white">
+                    <i class="bi bi-pencil me-2"></i>Edit Interview
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" asp-page-handler="Edit">
+                <input type="hidden" id="editInterviewId" name="interviewId">
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Note:</strong> You can only edit the candidate's name. PDS form data is view-only.
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Candidate Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="editCandidateName" name="candidateName" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Interview Date & Time</label>
+                        <input type="datetime-local" class="form-control" id="editInterviewDate" name="interviewDate">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Interview Notes</label>
+                        <textarea class="form-control" id="editInterviewNotes" name="interviewNotes" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-2"></i>Update Interview
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Hire Confirmation Modal -->
+<div class="modal fade" id="hireConfirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-check-circle me-2"></i>Confirm Hire
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">Are you sure you want to <strong>HIRE</strong> <span id="hireCandidateName"></span>?</p>
+                <div class="alert alert-info mt-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>This will:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>Add them as an employee</li>
+                        <li>Send a congratulatory email to: <strong id="hireCandidateEmail"></strong></li>
+                        <li>Update their interview status to "Hired"</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" asp-page-handler="Hire" style="display: inline;">
+                    <input type="hidden" id="hireInterviewId" name="interviewId">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle me-2"></i>Yes, Hire Candidate
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Confirmation Modal -->
+<div class="modal fade" id="rejectConfirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="bi bi-x-circle me-2"></i>Confirm Reject
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">Are you sure you want to <strong>REJECT</strong> <span id="rejectCandidateName"></span>?</p>
+                <div class="alert alert-warning mt-3">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong>This will:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>Send a notification email to: <strong id="rejectCandidateEmail"></strong></li>
+                        <li>Update their interview status to "Rejected"</li>
+                        <li>This action cannot be undone</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" asp-page-handler="Reject" style="display: inline;">
+                    <input type="hidden" id="rejectInterviewId" name="interviewId">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-x-circle me-2"></i>Yes, Reject Candidate
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const interviews = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Interviews, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }));
+
+        function viewInterview(id) {
+            const interview = interviews.find(i => i.id === id);
+            if (interview) {
+                const app = interview.application;
+                const pds = interview.personalDataSheet;
+
+                let content = `
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            <h6 class="text-primary"><i class="bi bi-briefcase me-2"></i>Position Information</h6>
+                            <hr>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Position:</strong>
+                            <p class="mb-0">${app?.jobPosition?.title || 'N/A'}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Department:</strong>
+                            <p class="mb-0">${app?.jobPosition?.department || 'N/A'}</p>
+                        </div>
+
+                        <div class="col-12 mt-3 mb-3">
+                            <h6 class="text-primary"><i class="bi bi-calendar-check me-2"></i>Interview Information</h6>
+                            <hr>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Interview Date:</strong>
+                            <p class="mb-0">${interview.interviewDate ? new Date(interview.interviewDate).toLocaleString() : 'Not scheduled'}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Location:</strong>
+                            <p class="mb-0">${interview.interviewLocation || 'TBA'}</p>
+                        </div>
+                        ${interview.interviewNotes ? `<div class="col-12 mb-3"><strong>Notes:</strong><p class="mb-0">${interview.interviewNotes}</p></div>` : ''}
+
+                        <div class="col-12 mt-3 mb-3">
+                            <h6 class="text-primary"><i class="bi bi-person me-2"></i>Applicant Basic Information</h6>
+                            <hr>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Full Name:</strong>
+                            <p class="mb-0">${app?.fullName || 'N/A'}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Email:</strong>
+                            <p class="mb-0"><a href="mailto:${app?.email}">${app?.email || 'N/A'}</a></p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Phone Number:</strong>
+                            <p class="mb-0"><a href="tel:${app?.phoneNumber}">${app?.phoneNumber || 'N/A'}</a></p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Messenger Link:</strong>
+                            <p class="mb-0"><a href="${app?.messengerLink}" target="_blank">Open Messenger <i class="bi bi-box-arrow-up-right"></i></a></p>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <strong>Resume:</strong>
+                            <p class="mb-0"><a href="${app?.resumePath}" target="_blank" class="btn btn-sm btn-primary"><i class="bi bi-download me-1"></i>View/Download Resume</a></p>
+                        </div>
+                `;
+
+                if (pds && interview.pdsSubmitted) {
+                    content += `
+                        <div class="col-12 mt-4 mb-3">
+                            <h6 class="text-success"><i class="bi bi-file-earmark-person me-2"></i>PERSONAL DATA SHEET</h6>
+                            <hr>
+                        </div>
+
+                        <!-- I. PERSONAL INFORMATION -->
+                        <div class="col-12 mb-3">
+                            <h6 class="fw-bold" style="color: #3a5a40;">I. PERSONAL INFORMATION</h6>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <small class="text-muted">SURNAME</small>
+                            <p class="mb-0 fw-semibold">${pds.surname}</p>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <small class="text-muted">FIRST NAME</small>
+                            <p class="mb-0 fw-semibold">${pds.firstName}</p>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <small class="text-muted">MIDDLE NAME</small>
+                            <p class="mb-0 fw-semibold">${pds.middleName || 'N/A'}</p>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <small class="text-muted">DATE OF BIRTH</small>
+                            <p class="mb-0">${new Date(pds.dateOfBirth).toLocaleDateString()}</p>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <small class="text-muted">PLACE OF BIRTH</small>
+                            <p class="mb-0">${pds.placeOfBirth || 'N/A'}</p>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <small class="text-muted">SEX</small>
+                            <p class="mb-0">${pds.sex}</p>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <small class="text-muted">CIVIL STATUS</small>
+                            <p class="mb-0">${pds.civilStatus || 'N/A'}</p>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <small class="text-muted">HEIGHT (m)</small>
+                            <p class="mb-0">${pds.height || 'N/A'}</p>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <small class="text-muted">WEIGHT (kg)</small>
+                            <p class="mb-0">${pds.weight || 'N/A'}</p>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <small class="text-muted">BLOOD TYPE</small>
+                            <p class="mb-0">${pds.bloodType || 'N/A'}</p>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <small class="text-muted">CITIZENSHIP</small>
+                            <p class="mb-0">${pds.citizenship}</p>
+                        </div>
+
+                        <!-- II. CONTACT INFORMATION -->
+                        <div class="col-12 mt-4 mb-3">
+                            <h6 class="fw-bold" style="color: #3a5a40;">II. CONTACT INFORMATION</h6>
+                        </div>
+                        <div class="col-12 mb-2">
+                            <small class="text-muted">RESIDENTIAL ADDRESS</small>
+                            <p class="mb-0">${pds.residentialAddress}</p>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <small class="text-muted">MOBILE NUMBER</small>
+                            <p class="mb-0">${pds.mobileNumber}</p>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <small class="text-muted">EMAIL ADDRESS</small>
+                            <p class="mb-0">${pds.emailAddress}</p>
+                        </div>
+
+                        <!-- III. EDUCATIONAL BACKGROUND -->
+                        <div class="col-12 mt-4 mb-3">
+                            <h6 class="fw-bold" style="color: #3a5a40;">III. EDUCATIONAL BACKGROUND</h6>
+                        </div>
+
+                        ${pds.elementarySchool ? `
+                        <div class="col-12 mb-3">
+                            <strong>ELEMENTARY</strong>
+                            <div class="row mt-1">
+                                <div class="col-md-8">
+                                    <small class="text-muted">Name of School</small>
+                                    <p class="mb-0">${pds.elementarySchool}</p>
+                                </div>
+                                <div class="col-md-4">
+                                    <small class="text-muted">Year Graduated</small>
+                                    <p class="mb-0">${pds.elementaryYear || 'N/A'}</p>
+                                </div>
+                            </div>
+                        </div>` : ''}
+
+                        ${pds.secondarySchool ? `
+                        <div class="col-12 mb-3">
+                            <strong>SECONDARY</strong>
+                            <div class="row mt-1">
+                                <div class="col-md-8">
+                                    <small class="text-muted">Name of School</small>
+                                    <p class="mb-0">${pds.secondarySchool}</p>
+                                </div>
+                                <div class="col-md-4">
+                                    <small class="text-muted">Year Graduated</small>
+                                    <p class="mb-0">${pds.secondaryYear || 'N/A'}</p>
+                                </div>
+                            </div>
+                        </div>` : ''}
+
+                        <div class="col-12 mb-3">
+                            <strong>COLLEGE/VOCATIONAL</strong>
+                            <div class="row mt-1">
+                                <div class="col-md-8">
+                                    <small class="text-muted">Name of School</small>
+                                    <p class="mb-0">${pds.collegeSchool}</p>
+                                </div>
+                                <div class="col-md-4">
+                                    <small class="text-muted">Year Graduated</small>
+                                    <p class="mb-0">${pds.collegeYear}</p>
+                                </div>
+                                <div class="col-12 mt-1">
+                                    <small class="text-muted">Degree/Course</small>
+                                    <p class="mb-0">${pds.collegeDegree}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        ${pds.graduateSchool ? `
+                        <div class="col-12 mb-3">
+                            <strong>GRADUATE STUDIES</strong>
+                            <div class="row mt-1">
+                                <div class="col-md-8">
+                                    <small class="text-muted">Name of School</small>
+                                    <p class="mb-0">${pds.graduateSchool}</p>
+                                </div>
+                                <div class="col-md-4">
+                                    <small class="text-muted">Year Graduated</small>
+                                    <p class="mb-0">${pds.graduateYear || 'N/A'}</p>
+                                </div>
+                                <div class="col-12 mt-1">
+                                    <small class="text-muted">Degree/Course</small>
+                                    <p class="mb-0">${pds.graduateDegree || 'N/A'}</p>
+                                </div>
+                            </div>
+                        </div>` : ''}
+
+                        <!-- IV. WORK EXPERIENCE -->
+                        ${pds.workExperience ? `
+                        <div class="col-12 mt-4 mb-3">
+                            <h6 class="fw-bold" style="color: #3a5a40;">IV. WORK EXPERIENCE</h6>
+                        </div>
+                        <div class="col-12 mb-2">
+                            <p class="mb-0" style="white-space: pre-line;">${pds.workExperience}</p>
+                        </div>` : ''}
+
+                        <!-- V. SKILLS & CERTIFICATIONS -->
+                        <div class="col-12 mt-4 mb-3">
+                            <h6 class="fw-bold" style="color: #3a5a40;">V. SKILLS & CERTIFICATIONS</h6>
+                        </div>
+                        ${pds.specialSkills ? `
+                        <div class="col-12 mb-2">
+                            <small class="text-muted">SPECIAL SKILLS</small>
+                            <p class="mb-0" style="white-space: pre-line;">${pds.specialSkills}</p>
+                        </div>` : ''}
+                        ${pds.certifications ? `
+                        <div class="col-12 mb-2">
+                            <small class="text-muted">CERTIFICATIONS/LICENSES</small>
+                            <p class="mb-0" style="white-space: pre-line;">${pds.certifications}</p>
+                        </div>` : ''}
+
+                        <!-- VI. CHARACTER REFERENCES -->
+                        ${(pds.reference1Name || pds.reference2Name) ? `
+                        <div class="col-12 mt-4 mb-3">
+                            <h6 class="fw-bold" style="color: #3a5a40;">VI. CHARACTER REFERENCES</h6>
+                        </div>` : ''}
+
+                        ${pds.reference1Name ? `
+                        <div class="col-md-6 mb-3">
+                            <strong>REFERENCE 1</strong>
+                            <div class="mt-1">
+                                <small class="text-muted">Name</small>
+                                <p class="mb-1">${pds.reference1Name}</p>
+                                <small class="text-muted">Contact Number</small>
+                                <p class="mb-1">${pds.reference1Contact || 'N/A'}</p>
+                                <small class="text-muted">Position/Occupation</small>
+                                <p class="mb-0">${pds.reference1Position || 'N/A'}</p>
+                            </div>
+                        </div>` : ''}
+
+                        ${pds.reference2Name ? `
+                        <div class="col-md-6 mb-3">
+                            <strong>REFERENCE 2</strong>
+                            <div class="mt-1">
+                                <small class="text-muted">Name</small>
+                                <p class="mb-1">${pds.reference2Name}</p>
+                                <small class="text-muted">Contact Number</small>
+                                <p class="mb-1">${pds.reference2Contact || 'N/A'}</p>
+                                <small class="text-muted">Position/Occupation</small>
+                                <p class="mb-0">${pds.reference2Position || 'N/A'}</p>
+                            </div>
+                        </div>` : ''}
+
+                        ${pds.photoPath ? `
+                        <div class="col-12 mt-4 mb-3">
+                            <h6 class="fw-bold" style="color: #3a5a40;">VII. PHOTO</h6>
+                        </div>
+                        <div class="col-12 mb-2">
+                            <img src="${pds.photoPath}" alt="Applicant Photo" style="max-width: 200px; border: 2px solid #3a5a40;">
+                        </div>` : ''}
+
+                        <div class="col-12 mt-4">
+                            <div class="alert alert-success">
+                                <i class="bi bi-check-circle me-2"></i>
+                                <strong>Declaration:</strong> The applicant has certified that all information provided is true and correct.
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    content += `
+                        <div class="col-12 mt-4">
+                            <div class="alert alert-warning">
+                                <i class="bi bi-hourglass-split me-2"></i>
+                                <strong>Personal Data Sheet not yet submitted by candidate.</strong>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                content += `</div>`;
+                document.getElementById('viewInterviewContent').innerHTML = content;
+                new bootstrap.Modal(document.getElementById('viewInterviewModal')).show();
+            }
+        }
+
+        function editInterview(id) {
+            const interview = interviews.find(i => i.id === id);
+            if (interview) {
+                document.getElementById('editInterviewId').value = interview.id;
+                document.getElementById('editCandidateName').value = interview.application?.fullName || '';
+                if (interview.interviewDate) {
+                    const date = new Date(interview.interviewDate);
+                    document.getElementById('editInterviewDate').value = date.toISOString().slice(0, 16);
+                }
+                document.getElementById('editInterviewNotes').value = interview.interviewNotes || '';
+                new bootstrap.Modal(document.getElementById('editInterviewModal')).show();
+            }
+        }
+
+        function showHireConfirmation(id, name, email) {
+            document.getElementById('hireInterviewId').value = id;
+            document.getElementById('hireCandidateName').textContent = name;
+            document.getElementById('hireCandidateEmail').textContent = email;
+            new bootstrap.Modal(document.getElementById('hireConfirmModal')).show();
+        }
+
+        function showRejectConfirmation(id, name, email) {
+            document.getElementById('rejectInterviewId').value = id;
+            document.getElementById('rejectCandidateName').textContent = name;
+            document.getElementById('rejectCandidateEmail').textContent = email;
+            new bootstrap.Modal(document.getElementById('rejectConfirmModal')).show();
+        }
+    </script>
+}

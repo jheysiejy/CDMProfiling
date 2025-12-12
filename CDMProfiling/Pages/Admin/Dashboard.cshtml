@@ -1,0 +1,159 @@
+﻿@page
+@model CDMProfiling.Pages.Admin.DashboardModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Dashboard";
+    ViewData["ActivePage"] = "Dashboard";
+}
+
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="text-white fw-bold">
+            <i class="bi bi-speedometer2 me-2"></i>Dashboard Overview
+        </h2>
+        <p class="text-white-50">Welcome to CDM HR Management System</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <!-- Total Employees -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card stats-card border-0 shadow h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">Total Employees</p>
+                        <h3 class="fw-bold mb-0" style="color: #3a5a40;">@Model.TotalEmployees</h3>
+                    </div>
+                    <div class="stats-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Job Postings -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card stats-card border-0 shadow h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">Active Job Postings</p>
+                        <h3 class="fw-bold mb-0" style="color: #3a5a40;">@Model.ActiveJobPostings</h3>
+                    </div>
+                    <div class="stats-icon">
+                        <i class="bi bi-briefcase-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Applications -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card stats-card border-0 shadow h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">Pending Applications</p>
+                        <h3 class="fw-bold mb-0" style="color: #3a5a40;">@Model.PendingApplications</h3>
+                    </div>
+                    <div class="stats-icon">
+                        <i class="bi bi-file-earmark-text-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ongoing Interviews -->
+    <div class="col-md-6 col-lg-3">
+        <div class="card stats-card border-0 shadow h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">Ongoing Interviews</p>
+                        <h3 class="fw-bold mb-0" style="color: #3a5a40;">@Model.OngoingInterviews</h3>
+                    </div>
+                    <div class="stats-icon">
+                        <i class="bi bi-calendar-check-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity & Quick Actions -->
+<div class="row g-4">
+    <!-- Quick Actions -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow h-100">
+            <div class="card-header" style="background-color: #3a5a40;">
+                <h5 class="text-white mb-0">
+                    <i class="bi bi-lightning-fill me-2"></i>Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-3">
+                    <a href="/Admin/ManagePositions" class="btn btn-outline-primary btn-lg text-start">
+                        <i class="bi bi-plus-circle me-2"></i>Post New Job Position
+                    </a>
+                    <a href="/Admin/Employees" class="btn btn-outline-primary btn-lg text-start">
+                        <i class="bi bi-person-plus me-2"></i>Add New Employee
+                    </a>
+                    <a href="/Admin/PendingApplications" class="btn btn-outline-primary btn-lg text-start">
+                        <i class="bi bi-envelope-open me-2"></i>Review Applications
+                    </a>
+                    <a href="/Admin/GenerateCertificate" class="btn btn-outline-primary btn-lg text-start">
+                        <i class="bi bi-award me-2"></i>Generate Certificate
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Department Summary -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow h-100">
+            <div class="card-header" style="background-color: #3a5a40;">
+                <h5 class="text-white mb-0">
+                    <i class="bi bi-building me-2"></i>Department Summary
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="fw-semibold">Computing Studies</span>
+                        <span class="badge bg-primary">@Model.ComputingStudiesCount employees</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar" style="width: @Model.ComputingStudiesPercentage%; background-color: #3a5a40;"></div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="fw-semibold">Business</span>
+                        <span class="badge bg-primary">@Model.BusinessCount employees</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar" style="width: @Model.BusinessPercentage%; background-color: #588157;"></div>
+                    </div>
+                </div>
+
+                <div class="mb-0">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="fw-semibold">Education</span>
+                        <span class="badge bg-primary">@Model.EducationCount employees</span>
+                    </div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar" style="width: @Model.EducationPercentage%; background-color: #a3b18a;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

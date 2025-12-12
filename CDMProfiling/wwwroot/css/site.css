@@ -1,0 +1,198 @@
+/* Color Theme */
+:root {
+    --primary-dark: #3a5a40;
+    --primary-light: #a3b18a;
+    --secondary: #588157;
+    --light-bg: #dad7cd;
+}
+
+body {
+    background: linear-gradient(135deg, #3a5a40 0%, #588157 50%, #a3b18a 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Navbar Customization */
+.navbar-brand {
+    font-size: 1.5rem;
+    letter-spacing: 0.5px;
+}
+
+/* Card Styles */
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2) !important;
+    }
+
+.card-title {
+    color: var(--primary-dark);
+    font-weight: 600;
+}
+
+/* Button Styles */
+.btn-primary {
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+    .btn-primary:hover {
+        background-color: var(--secondary);
+        border-color: var(--secondary);
+    }
+
+.btn-outline-secondary {
+    border-color: var(--primary-light);
+    color: var(--primary-dark);
+}
+
+    .btn-outline-secondary:hover {
+        background-color: var(--primary-light);
+        border-color: var(--primary-light);
+        color: white;
+    }
+
+/* Search and Filter Section */
+.search-filter-section {
+    background-color: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Job Card Specific */
+.text-truncate-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-height: 4.5em;
+}
+
+/* Badge Styles */
+.badge {
+    padding: 0.5em 1em;
+    font-size: 0.85rem;
+}
+
+/* Modal Customization */
+.modal-header {
+    border-bottom: 3px solid var(--primary-light);
+}
+
+.modal-body {
+    max-height: 70vh;
+}
+
+/* Form Styles */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary-dark);
+    box-shadow: 0 0 0 0.2rem rgba(58, 90, 64, 0.25);
+}
+
+/* Text Colors */
+.text-primary {
+    color: var(--primary-dark) !important;
+}
+
+/* Sidebar for Admin (will use later) */
+.sidebar {
+    background-color: var(--primary-dark);
+    min-height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 250px;
+    padding-top: 20px;
+    color: white;
+}
+
+    .sidebar .nav-link {
+        color: rgba(255, 255, 255, 0.8);
+        padding: 12px 20px;
+        margin: 5px 15px;
+        border-radius: 5px;
+        transition: all 0.3s ease;
+    }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .sidebar .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+        }
+
+/* Main Content with Sidebar */
+.main-content {
+    margin-left: 250px;
+    padding: 20px;
+    background: linear-gradient(135deg, #3a5a40 0%, #588157 50%, #a3b18a 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+}
+
+/* Stats Card */
+.stats-card {
+    border-left: 4px solid var(--primary-dark);
+}
+
+    .stats-card .stats-icon {
+        font-size: 2.5rem;
+        color: var(--primary-light);
+    }
+
+/* Table Styles */
+.table th {
+    background-color: var(--primary-dark);
+    color: white;
+    border: none;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(163, 177, 138, 0.1);
+}
+
+/* Action Buttons */
+.btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+/* Login Page */
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--secondary) 100%);
+}
+
+.login-card {
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        position: relative;
+        min-height: auto;
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+}
